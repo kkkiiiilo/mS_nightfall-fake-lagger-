@@ -1,0 +1,423 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+
+local keybind = Enum.KeyCode.M
+local listeningForInput = false
+local active = false
+local currentLevel = "Low"
+local locked = false
+
+-- =========================================
+-- PHOTO DE FOND - 1ERE PHOTO BMW ROUGE
+-- =========================================
+
+local SANTANA_IMAGE = "rbxassetid://TON_ID_ROBLOX"
+
+-- =========================================
+-- COULEURS
+-- =========================================
+
+local UI = {
+    Black = Color3.fromRGB(0, 0, 0),
+    White = Color3.fromRGB(255, 255, 255),
+    Gray = Color3.fromRGB(180, 180, 180),
+    Border = Color3.fromRGB(220, 220, 220),
+    Red = Color3.fromRGB(200, 0, 0)
+}
+
+-- =========================================
+-- SUPPRESSION ANCIEN PANEL
+-- =========================================
+
+if CoreGui:FindFirstChild("ms_nightfall") then
+    CoreGui.ms_nightfall:Destroy()
+end
+
+-- =========================================
+-- GUI
+-- =========================================
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ms_nightfall"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = CoreGui
+
+-- =========================================
+-- PANEL PRINCIPAL
+-- =========================================
+
+local main = Instance.new("Frame")
+main.Name = "MainFrame"
+main.Size = UDim2.new(0, 220, 0, 125)
+main.Position = UDim2.new(0.15, 0, 0.5, -60)
+main.BackgroundColor3 = UI.Black
+main.BorderSizePixel = 2
+main.BorderColor3 = UI.Red
+main.ClipsDescendants = true
+main.Parent = gui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 8)
+mainCorner.Parent = main
+
+-- =========================================
+-- FOND BMW ROUGE
+-- =========================================
+
+local background = Instance.new("ImageLabel")
+background.Name = "SantanaBackground"
+background.Size = UDim2.new(1, 0, 1, 0)
+background.Position = UDim2.new(0, 0, 0, 0)
+background.BackgroundTransparency = 1
+background.Image = SANTANA_IMAGE
+background.ImageTransparency = 0.20
+background.ScaleType = Enum.ScaleType.Crop
+background.ZIndex = 0
+background.Parent = main
+
+local backgroundCorner = Instance.new("UICorner")
+backgroundCorner.CornerRadius = UDim.new(0, 8)
+backgroundCorner.Parent = background
+
+-- =========================================
+-- TITRE
+-- =========================================
+
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Position = UDim2.new(0, 10, 0, 2)
+title.Size = UDim2.new(0, 150, 0, 25)
+title.Font = Enum.Font.GothamBlack
+title.Text = "ms_nightfall"
+title.TextSize = 16
+title.TextColor3 = UI.White
+title.TextStrokeTransparency = 0.2
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 5
+title.Parent = main
+
+-- =========================================
+-- DISCORD
+-- =========================================
+
+local discord = Instance.new("TextLabel")
+discord.BackgroundTransparency = 1
+discord.Position = UDim2.new(0, 5, 1, -18)
+discord.Size = UDim2.new(1, -10, 0, 14)
+discord.Font = Enum.Font.GothamBold
+discord.Text = "discord.gg/RVXqSHtk9"
+discord.TextSize = 8
+discord.TextColor3 = UI.White
+discord.TextStrokeTransparency = 0.2
+discord.TextXAlignment = Enum.TextXAlignment.Center
+discord.ZIndex = 5
+discord.Parent = main
+
+-- =========================================
+-- LOCK
+-- =========================================
+
+local lock = Instance.new("TextButton")
+lock.BackgroundTransparency = 1
+lock.Position = UDim2.new(1, -55, 0, 5)
+lock.Size = UDim2.new(0, 50, 0, 18)
+lock.Font = Enum.Font.GothamBold
+lock.TextSize = 9
+lock.Text = "Unlock"
+lock.TextColor3 = UI.White
+lock.TextStrokeTransparency = 0.3
+lock.AutoButtonColor = false
+lock.ZIndex = 5
+lock.Parent = main
+
+lock.MouseButton1Click:Connect(function()
+    locked = not locked
+    lock.Text = locked and "Lock" or "Unlock"
+end)
+
+-- =========================================
+-- ENABLE
+-- =========================================
+
+local enable = Instance.new("TextLabel")
+enable.BackgroundTransparency = 1
+enable.Position = UDim2.new(0, 10, 0, 32)
+enable.Size = UDim2.new(0, 45, 0, 18)
+enable.Font = Enum.Font.GothamBold
+enable.Text = "ENABLE"
+enable.TextSize = 9
+enable.TextColor3 = UI.White
+enable.TextStrokeTransparency = 0.25
+enable.TextXAlignment = Enum.TextXAlignment.Left
+enable.ZIndex = 5
+enable.Parent = main
+
+local lagger = Instance.new("TextLabel")
+lagger.BackgroundTransparency = 1
+lagger.Position = UDim2.new(0, 55, 0, 32)
+lagger.Size = UDim2.new(0, 55, 0, 18)
+lagger.Font = Enum.Font.GothamBold
+lagger.Text = "LAGGER"
+lagger.TextSize = 9
+lagger.TextColor3 = UI.White
+lagger.TextStrokeTransparency = 0.25
+lagger.TextXAlignment = Enum.TextXAlignment.Left
+lagger.ZIndex = 5
+lagger.Parent = main
+
+-- =========================================
+-- KEYBIND
+-- =========================================
+
+local keyButton = Instance.new("TextButton")
+keyButton.Position = UDim2.new(0, 112, 0, 31)
+keyButton.Size = UDim2.new(0, 25, 0, 18)
+keyButton.BackgroundColor3 = UI.White
+keyButton.Text = "M"
+keyButton.TextSize = 9
+keyButton.Font = Enum.Font.GothamBold
+keyButton.TextColor3 = UI.Black
+keyButton.AutoButtonColor = false
+keyButton.ZIndex = 5
+keyButton.Parent = main
+
+local keyCorner = Instance.new("UICorner")
+keyCorner.CornerRadius = UDim.new(0, 3)
+keyCorner.Parent = keyButton
+
+local function updateKey()
+    keyButton.Text = keybind.Name:gsub("Button", "")
+end
+
+keyButton.MouseButton1Click:Connect(function()
+    if listeningForInput then
+        return
+    end
+
+    listeningForInput = true
+    keyButton.Text = "..."
+    keyButton.BackgroundColor3 = UI.Red
+    keyButton.TextColor3 = UI.White
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if not listeningForInput or gp then
+        return
+    end
+
+    if input.KeyCode ~= Enum.KeyCode.Unknown then
+        keybind = input.KeyCode
+        listeningForInput = false
+
+        keyButton.BackgroundColor3 = UI.White
+        keyButton.TextColor3 = UI.Black
+
+        updateKey()
+    end
+end)
+
+-- =========================================
+-- TOGGLE
+-- =========================================
+
+local toggle = Instance.new("TextButton")
+toggle.Position = UDim2.new(1, -58, 0, 30)
+toggle.Size = UDim2.new(0, 48, 0, 20)
+toggle.BackgroundColor3 = UI.White
+toggle.Text = "OFF"
+toggle.TextSize = 9
+toggle.Font = Enum.Font.GothamBold
+toggle.TextColor3 = UI.Black
+toggle.AutoButtonColor = false
+toggle.ZIndex = 5
+toggle.Parent = main
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(1, 0)
+toggleCorner.Parent = toggle
+
+local function updateToggle()
+    if active then
+        toggle.Text = "ON"
+        toggle.BackgroundColor3 = UI.Black
+        toggle.TextColor3 = UI.White
+    else
+        toggle.Text = "OFF"
+        toggle.BackgroundColor3 = UI.White
+        toggle.TextColor3 = UI.Black
+    end
+end
+
+toggle.MouseButton1Click:Connect(function()
+    active = not active
+    updateToggle()
+end)
+
+-- =========================================
+-- LOW / MID / HIGH
+-- =========================================
+
+local levels = {"LOW", "MID", "HIGH"}
+local buttons = {}
+
+for i, level in ipairs(levels) do
+
+    local button = Instance.new("TextButton")
+
+    button.Size = UDim2.new(0, 62, 0, 25)
+    button.Position = UDim2.new(
+        0,
+        6 + ((i - 1) * 68),
+        0,
+        60
+    )
+
+    button.BackgroundColor3 = UI.White
+    button.BorderSizePixel = 1
+    button.BorderColor3 = UI.Border
+    button.Text = level
+    button.TextSize = 9
+    button.Font = Enum.Font.GothamBold
+    button.TextColor3 = UI.Black
+    button.AutoButtonColor = false
+    button.ZIndex = 5
+    button.Parent = main
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 5)
+    corner.Parent = button
+
+    buttons[level] = button
+
+    button.MouseButton1Click:Connect(function()
+
+        currentLevel =
+            level:sub(1, 1):upper() ..
+            level:sub(2):lower()
+
+        for _, b in pairs(buttons) do
+            b.BackgroundColor3 = UI.White
+            b.TextColor3 = UI.Black
+        end
+
+        button.BackgroundColor3 = UI.Black
+        button.TextColor3 = UI.White
+    end)
+end
+
+buttons.LOW.BackgroundColor3 = UI.Black
+buttons.LOW.TextColor3 = UI.White
+
+-- =========================================
+-- ANIMATION TITRE
+-- =========================================
+
+task.spawn(function()
+
+    while gui.Parent do
+
+        TweenService:Create(
+            title,
+            TweenInfo.new(0.25),
+            {
+                TextSize = 18,
+                TextColor3 = Color3.fromRGB(255, 255, 255)
+            }
+        ):Play()
+
+        task.wait(0.3)
+
+        TweenService:Create(
+            title,
+            TweenInfo.new(0.25),
+            {
+                TextSize = 16,
+                TextColor3 = UI.White
+            }
+        ):Play()
+
+        task.wait(0.3)
+
+    end
+
+end)
+
+-- =========================================
+-- DRAG
+-- =========================================
+
+local dragging = false
+local dragStart
+local startPosition
+
+main.InputBegan:Connect(function(input)
+
+    if locked then
+        return
+    end
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+
+    if not dragging or locked then
+        return
+    end
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        local delta = input.Position - dragStart
+
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+
+    end
+end)
+
+main.InputEnded:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = false
+
+    end
+end)
+
+-- =========================================
+-- TOUCHE
+-- =========================================
+
+UserInputService.InputBegan:Connect(function(input, gp)
+
+    if gp then
+        return
+    end
+
+    if input.KeyCode == keybind then
+        active = not active
+        updateToggle()
+    end
+
+end)
+
+updateKey()
+updateToggle()
